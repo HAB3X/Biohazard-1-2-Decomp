@@ -1,6 +1,7 @@
 {
   "$schema": "https://recomp.fyi/schema/v1.json",
-  "game": "Resident Evil Outbreak: File #2",
+  "game": "Resident Evil Outbreak File #2",
+  "wikidata": "Q2337890",
   "project": "Biohazard 1-2 Decomp",
   "system": "PS2",
   "type": "decomp",
