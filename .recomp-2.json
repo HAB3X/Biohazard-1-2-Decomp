@@ -1,0 +1,41 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Resident Evil Outbreak: File #2",
+  "project": "Biohazard 1-2 Decomp",
+  "system": "PS2",
+  "type": "decomp",
+  "status": "in-progress",
+  "approach": "Matching decompilation: C that the original compiler turns back into the original bytes. One source tree for File 1 and File 2.",
+  "original": [
+    {
+      "region": "Japan",
+      "serial": "SLPM-65692"
+    },
+    {
+      "region": "USA",
+      "serial": "SLUS-20984"
+    },
+    {
+      "region": "Europe",
+      "serial": "SLES-53319"
+    }
+  ],
+  "maintainers": [
+    {
+      "name": "HAB3X",
+      "link": "https://github.com/HAB3X"
+    }
+  ],
+  "links": [
+    {
+      "label": "PC port",
+      "url": "https://github.com/HAB3X/OpenOutbreak"
+    }
+  ],
+  "help": [
+    "Naming and explaining functions and records",
+    "Tidying matched code: struct members and plain control flow",
+    "Matching the US and European functions that have no C yet"
+  ],
+  "notes": "The Japanese version builds byte-identical. The US and European versions are in the same tree and still being matched. File 1 is described in .recomp.json."
+}
